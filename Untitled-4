@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celebración del Día de Europa</title>
+    <style>
+        /* --- VARIABLES DE DISEÑO --- */
+        :root {
+            --eu-blue: #003399;
+            --eu-gold: #FFCC00;
+            --eu-light-blue: #1a53ff;
+            --bg-gradient: linear-gradient(135deg, #002060 0%, #003399 100%);
+            --white: #ffffff;
+            --correct-green: #2ecc71;
+            --incorrect-red: #e74c3c;
+            --text-dark: #2c3e50;
+            --shadow: 0 8px 30px rgba(0,0,0,0.15);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+ 
+        /* --- ESTILOS GENERALES Y FONDO DE ESTRELLAS --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+ 
+        body {
+            background: var(--bg-gradient);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+ 
+        /* Fondo decorativo con constelación de estrellas de fondo */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,204,0,0.15) 0%, transparent 70%);
+            top: 10%;
+            left: 10%;
+            pointer-events: none;
+        }
+ 
+        /* --- CONTENEDOR PRINCIPAL Y PANTALLAS --- */
+        .app-container {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+            width: 100%;
+            max-width: 700px;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid var(--eu-gold);
+            backdrop-filter: blur(10px);
+        }
+ 
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+ 
+        .screen.active {
+            display: block;
+        }
+ 
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+ 
+        /* --- MARCADOR GLOBAL --- */
+        .global-scoreboard {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: var(--eu-blue);
+            color: var(--eu-gold);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+ 
+        /* --- COMPONENTES COMUNES (BOTONES Y ENTRADAS) --- */
+        h1 {
+            color: var(--eu-blue);
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+            position: relative;
+        }
+ 
+        .subtitle {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+ 
+        .form-group {
+            margin-bottom: 20px;
+        }
+ 
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--eu-blue);
+        }
+ 
+        input[type="text"], select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+ 
+        input[type="text"]:focus, select:focus {
+            border-color: var(--eu-blue);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0, 51, 153, 0.15);
+        }
+ 
+        .btn {
+            display: block;
+            width: 100%;
+            background: var(--eu-blue);
+            color: var(--white);
+            border: none;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(0, 51, 153, 0.3);
+            text-align: center;
+        }
+ 
+        .btn:hover {
+            background: var(--eu-light-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 51, 153, 0.4);
+        }
+ 
+        .btn:active { transform: translateY(0); }
+ 
+        /* --- PANTALLA: SELECCIÓN DE NIVELES --- */
+        .levels-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+ 
+        .level-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            background: #fff;
+        }
+ 
+        .level-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+ 
+        .level-icon {
+            font-size: 2.5rem;
+            margin-right: 20px;
+            background: rgba(255,255,255,0.8);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+ 
+        .level-details h3 { font-size: 1.3rem; margin-bottom: 5px; }
+        .level-details p { font-size: 0.9rem; color: #666; }
+ 
+        .easy-card { border-left: 8px solid #2ecc71; background: #f4fbf7; color: #1e7e34; }
+        .medium-card { border-left: 8px solid #f39c12; background: #fef9f1; color: #d35400; }
+        .hard-card { border-left: 8px solid #e74c3c; background: #fdf5f4; color: #c0392b; }
+ 
+        /* --- PANTALLA: JUEGO / DINÁMICA --- */
+        .game-header {
+            margin-bottom: 25px;
+        }
+ 
+        .progress-container {
+            background: #eee;
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+ 
+        .progress-bar {
+            background: linear-gradient(90deg, var(--eu-blue), var(--eu-light-blue));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+ 
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #666;
+        }
+ 
+        .timer-badge {
+            background: var(--incorrect-red);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            animation: pulse 1s infinite alternate;
+            display: none;
+        }
+ 
+        @keyframes pulse {
+            from { transform: scale(1); } to { transform: scale(1.05); }
+        }
+ 
+        .question-box {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--eu-blue);
+            text-align: center;
+            margin: 30px 0;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+ 
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+ 
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #e2e8f0;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            font-weight: 500;
+            text-align: left;
+            transition: var(--transition);
+        }
+ 
+        .option-btn:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+ 
+        /* --- MENSAJES DE FEEDBACK DE RESPUESTA --- */
+        .feedback-message {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            min-height: 30px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+ 
+        /* --- PANTALLA FINAL Y RANKING --- */
+        .final-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--eu-blue);
+            text-align: center;
+            margin: 20px 0;
+        }
+ 
+        .ranking-box {
+            margin: 25px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+ 
+        .ranking-box h4 {
+            color: var(--eu-blue);
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 6px;
+        }
+ 
+        .ranking-list {
+            list-style: none;
+        }
+ 
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            font-size: 0.95rem;
+        }
+ 
+        .ranking-item:last-child { border: none; }
+        .ranking-item.current-user {
+            font-weight: bold;
+            color: var(--eu-light-blue);
+        }
+ 
+        /* --- RESPONSIVE --- */
+        @media (max-width: 480px) {
+            .app-container { padding: 30px 15px; }
+            h1 { font-size: 1.7rem; }
+            .global-scoreboard { position: static; margin: 0 auto 20px auto; width: max-content; }
+            .level-card { flex-direction: column; text-align: center; }
+            .level-icon { margin-right: 0; margin-bottom: 12px; }
+        }
+    </style>
+</head>
+<body>
+ 
+    <div class="app-container">
+        <!-- Marcador Global Inter-pantallas -->
+        <div class="global-scoreboard">
+            <span>🇪🇺 Puntos:</span>
+            <span id="score-display">0</span>
+        </div>
+ 
+        <!-- PANTALLA 1: INICIO / REGISTRO -->
+        <div id="screen-welcome" class="screen active">
+            <h1>Celebración del Día de Europa</h1>
+            <p class="subtitle">¡Te damos la bienvenida al espacio educativo europeo! Introduce tus datos para empezar a aprender jugando por todo el continente.</p>
+            
+            <form id="login-form" onsubmit="event.preventDefault(); startApp();">
+                <div class="form-group">
+                    <label for="username">Nombre:</label>
+                    <input type="text" id="username" required placeholder="Ej. Alejandro">
+                </div>
+                <div class="form-group">
+                    <label for="lastname">Apellidos:</label>
+                    <input type="text" id="lastname" required placeholder="Ej. García López">
+                </div>
+                <div class="form-group">
+                    <label for="grade">Curso:</label>
+                    <select id="grade" required>
+                        <option value="" disabled selected>Selecciona tu curso</option>
+                        <option value="1º Primaria">1º Primaria</option>
+                        <option value="2º Primaria">2º Primaria</option>
+                        <option value="3º Primaria">3º Primaria</option>
+                        <option value="4º Primaria">4º Primaria</option>
+                        <option value="5º Primaria">5º Primaria</option>
+                        <option value="6º Primaria">6º Primaria</option>
+                        <option value="Secundaria">Educación Secundaria (ESO)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 10px;">Comenzar Aventura 🚀</button>
+            </form>
+        </div>
+ 
+        <!-- PANTALLA 2: SELECCIÓN DE NIVEL -->
+        <div id="screen-levels" class="screen">
+            <h1>Elige tu Desafío</h1>
+            <p class="subtitle">Cada nivel explora áreas distintas del conocimiento de la Unión Europea. ¡Suma puntos!</p>
+            
+            <div class="levels-grid">
+                <div class="level-card easy-card" onclick="selectLevel('easy')">
+                    <div class="level-icon">🌟</div>
+                    <div class="level-details">
+                        <h3>Nivel Fácil</h3>
+                        <p>Verdadero/Falso, capitales y monumentos básicos del mapa europeo.</p>
+                    </div>
+                </div>
+ 
+                <div class="level-card medium-card" onclick="selectLevel('medium')">
+                    <div class="level-icon">🍕</div>
+                    <div class="level-details">
+                        <h3>Nivel Medio</h3>
+                        <p>Cultura, tradiciones gastronómicas, idiomas y folclore común.</p>
+                    </div>
+                </div>
+ 
+                <div class="level-card hard-card" onclick="selectLevel('hard')">
+                    <div class="level-icon">🏛️</div>
+                    <div class="level-details">
+                        <h3>Nivel Difícil</h3>
+                        <p>Historia de la Unión, geografía compleja e Instituciones europeas. ¡Con tiempo!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- PANTALLA 3: INTERFAZ DEL JUEGO -->
+        <div id="screen-game" class="screen">
+            <div class="game-header">
+                <div class="progress-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+                <div class="meta-info">
+                    <span id="question-counter">Pregunta 1 de 4</span>
+                    <span id="timer" class="timer-badge">Tiempo: 15s</span>
+                </div>
+            </div>
+ 
+            <div id="question-text" class="question-box">Cargando pregunta...</div>
+ 
+            <div id="options-box" class="options-container">
+                <!-- Botones de opciones inyectados por JS -->
+            </div>
+ 
+            <div id="feedback" class="feedback-message"></div>
+        </div>
+ 
+        <!-- PANTALLA 4: RESULTADO FINAL Y RANKING -->
+        <div id="screen-result" class="screen">
+            <h1>¡Misión Cumplida! 🇪🇺</h1>
+            <p class="subtitle" id="congrats-message">¡Buen trabajo!</p>
+            
+            <div class="final-score" id="final-score-view">0</div>
+            <p style="text-align: center; font-weight: bold; margin-bottom: 20px;">Puntos Totales</p>
+ 
+            <div class="ranking-box">
+                <h4>🏆 Tabla de Clasificación (Sesión)</h4>
+                <div id="ranking-list" class="ranking-list">
+                    <!-- Filas del ranking -->
+                </div>
+            </div>
+ 
+            <button class="btn" onclick="restartGame()">Volver a Jugar 🔄</button>
+        </div>
+    </div>
+ 
+    <!-- --- LÓGICA EN JAVASCRIPT --- -->
+    <script>
+        /* --- BANCO DE PREGUNTAS INTEGRADO --- */
+        const questionsDatabase = {
+            easy: [
+                { q: "París es la capital de Italia.", answers: ["Verdadero", "Falso"], correct: 1 },
+                { q: "La Torre Eiffel está ubicada en Francia.", answers: ["Verdadero", "Falso"], correct: 0 },
+                { q: "¿Cuál es la capital oficial de España?", answers: ["Barcelona", "Madrid", "Sevilla"], correct: 1 },
+                { q: "El Coliseo Romano se encuentra en Italia.", answers: ["Verdadero", "Falso"], correct: 0 }
+            ],
+            medium: [
+                { q: "¿En qué país es originaria y típica la Pizza?", answers: ["Grecia", "Francia", "Italia", "Portugal"], correct: 2 },
+                { q: "¿Qué país es famoso internacionalmente por celebrar el festival Oktoberfest?", answers: ["Alemania", "Bélgica", "Austria", "Dinamarca"], correct: 0 },
+                { q: "El idioma oficial de Francia es el...", answers: ["Inglés", "Italiano", "Francés", "Alemán"], correct: 2 },
+                { q: "¿Qué país europeo tiene como tradición el baile del Flamenco?", answers: ["Irlanda", "España", "Suecia", "Polonia"], correct: 1 }
+            ],
+            hard: [
+                { q: "¿En qué ciudad se encuentra la sede principal de la Comisión Europea?", answers: ["Estrasburgo", "Bruselas", "Luxemburgo", "Fráncfort"], correct: 1 },
+                { q: "¿En qué año se firmó el Tratado de Maastrich, clave para fundar la Unión Europea moderna?", answers: ["1957", "1989", "1992", "2001"], correct: 2 },
+                { q: "¿Cuál es el río más largo que discurre enteramente por la Unión Europea?", answers: ["Rin", "Danubio", "Sena", "Ebro"], correct: 1 },
+                { q: "¿Qué institución es la encargada de gestionar y emitir el Euro?", answers: ["El Consejo Europeo", "El Parlamento Europeo", "El Banco Central Europeo", "La Comisión"], correct: 2 }
+            ]
+        };
+ 
+        /* --- VARIABLES DE ESTADO LOCAL --- */
+        let player = { name: "", lastname: "", grade: "" };
+        let score = 0;
+        let currentLevel = "";
+        let currentQuestionIndex = 0;
+        let selectedQuestions = [];
+        let timerInterval = null;
+        let timeLeft = 15;
+        let sessionRanking = [];
+ 
+        /* --- GENERADOR DE AUDIO SINTÉTICO (Sin dependencias Web) --- */
+        function playSound(type) {
+            // Se utiliza el AudioContext nativo del navegador para producir sonidos limpios sin requerir internet
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+ 
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // Nota C5 (Do)
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // Nota E5 (Mi)
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.3);
+            } else if (type === 'incorrect') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, ctx.currentTime); // Nota A3 (La grave)
+                osc.frequency.setValueAtTime(147, ctx.currentTime + 0.12); // Nota D3
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.4);
+            }
+        }
+ 
+        /* --- CONTROL DE NAVEGACIÓN Y PANTALLAS --- */
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+ 
+        function updateScore(value) {
+            score += value;
+            if (score < 0) score = 0; // Evitar puntuaciones negativas absolutas incómodas
+            document.getElementById('score-display').textContent = score;
+        }
+ 
+        /* --- FLUJO DE CONTROL --- */
+        function startApp() {
+            player.name = document.getElementById('username').value.trim();
+            player.lastname = document.getElementById('lastname').value.trim();
+            player.grade = document.getElementById('grade').value;
+ 
+            showScreen('screen-levels');
+        }
+ 
+        function selectLevel(level) {
+            currentLevel = level;
+            currentQuestionIndex = 0;
+            selectedQuestions = [...questionsDatabase[level]]; // Clonar preguntas del nivel seleccionado
+            
+            // Configurar visibilidad del temporizador para el modo difícil
+            const timerBadge = document.getElementById('timer');
+            if (level === 'hard') {
+                timerBadge.style.display = 'inline-block';
+            } else {
+                timerBadge.style.display = 'none';
+            }
+ 
+            showScreen('screen-game');
+            loadQuestion();
+        }
+ 
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            const feedbackEl = document.getElementById('feedback');
+            feedbackEl.style.opacity = '0';
+ 
+            if (currentQuestionIndex >= selectedQuestions.length) {
+                endGame();
+                return;
+            }
+ 
+            // Actualizar barra de progreso
+            const progressPercent = (currentQuestionIndex / selectedQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('question-counter').textContent = `Pregunta ${currentQuestionIndex + 1} de ${selectedQuestions.length}`;
+ 
+            // Renderizar datos de la pregunta
+            const currentQuestion = selectedQuestions[currentQuestionIndex];
+            document.getElementById('question-text').textContent = currentQuestion.q;
+ 
+            // Renderizar las opciones
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = '';
+ 
+            currentQuestion.answers.forEach((ans, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = ans;
+                btn.onclick = () => evaluateAnswer(index);
+                optionsBox.appendChild(btn);
+            });
+ 
+            // Arrancar temporizador si aplica (Nivel Difícil)
+            if (currentLevel === 'hard') {
+                timeLeft = 12;
+                document.getElementById('timer').textContent = `Tiempo: ${timeLeft}s`;
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timer').textContent = `Tiempo: ${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        evaluateAnswer(-1); // Forzar fallo por tiempo agotado
+                    }
+                }, 1000);
+            }
+        }
+ 
+        function evaluateAnswer(selectedIndex) {
+            clearInterval(timerInterval);
+            const currentQuestion = selectedQuestions[currentQuestionIndex];
+            const feedbackEl = document.getElementById('feedback');
+            const optionButtons = document.querySelectorAll('.option-btn');
+ 
+            // Deshabilitar clicks temporales tras responder
+            optionButtons.forEach(b => b.style.pointerEvents = 'none');
+ 
+            // Determinar puntos según dificultad
+            let plusPoints = 10;
+            let minusPoints = 5;
+ 
+            if (currentLevel === 'medium') { plusPoints = 15; minusPoints = 5; }
+            if (currentLevel === 'hard') { plusPoints = 20; minusPoints = 10; }
+ 
+            // Lógica de acierto o fallo
+            if (selectedIndex === currentQuestion.correct) {
+                playSound('correct');
+                updateScore(plusPoints);
+                feedbackEl.textContent = `¡Correcto! 🎉 (+${plusPoints} pts)`;
+                feedbackEl.style.color = 'var(--correct-green)';
+                if(selectedIndex !== -1) optionButtons[selectedIndex].style.background = 'rgba(46, 204, 113, 0.2)';
+            } else {
+                playSound('incorrect');
+                updateScore(-minusPoints);
+                feedbackEl.textContent = selectedIndex === -1 
+                    ? `¡Tiempo agotado! ⏳ (-${minusPoints} pts)` 
+                    : `Incorrecto ❌ (-${minusPoints} pts)`;
+                feedbackEl.style.color = 'var(--incorrect-red)';
+                
+                if (selectedIndex !== -1) {
+                    optionButtons[selectedIndex].style.background = 'rgba(231, 76, 60, 0.2)';
+                }
+                // Mostrar cuál era la opción correcta destacándola
+                optionButtons[currentQuestion.correct].style.background = 'rgba(46, 204, 113, 0.2)';
+            }
+ 
+            feedbackEl.style.opacity = '1';
+ 
+            // Pausa breve para asimilar el acierto/fallo antes de pasar a la siguiente pregunta
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 1800);
+        }
+ 
+        function endGame() {
+            // Completar barra de progreso final al 100%
+            document.getElementById('progress-bar').style.width = '100%';
+ 
+            // Guardar en el ranking temporal de la sesión
+            sessionRanking.push({
+                name: `${player.name} ${player.lastname}`,
+                grade: player.grade,
+                score: score,
+                timestamp: new Date().getTime()
+            });
+ 
+            // Ordenar ranking de mayor a menor puntuación
+            sessionRanking.sort((a, b) => b.score - a.score);
+ 
+            // Generar los mensajes motivadores personalizados según la puntuación conseguida
+            let msg = "";
+            if (score >= 50) msg = `¡Excelente, ${player.name}! Eres un auténtico embajador de la Unión Europea. ✨`;
+            else if (score >= 25) msg = `¡Buen intento, ${player.name}! Has demostrado un gran nivel cultural. 🇪🇺`;
+            else msg = `¡Sigue practicando, ${player.name}! Europa está llena de cosas fascinantes por descubrir. 🚀`;
+ 
+            document.getElementById('congrats-message').textContent = msg;
+            document.getElementById('final-score-view').textContent = score;
+ 
+            // Renderizar la lista visual del ranking
+            const rankingListEl = document.getElementById('ranking-list');
+            rankingListEl.innerHTML = '';
+ 
+            sessionRanking.forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.className = 'ranking-item';
+                // Resaltar al usuario actual de la partida activa
+                if (item.name === `${player.name} ${player.lastname}`) {
+                    li.classList.add('current-user');
+                }
+                li.innerHTML = `<span>${idx + 1}. ${item.name} (${item.grade})</span> <span>${item.score} pts</span>`;
+                rankingListEl.appendChild(li);
+            });
+ 
+            showScreen('screen-result');
+        }
+ 
+        function restartGame() {
+            // Reseteo de variables de puntuación y juego para volver a empezar
+            score = 0;
+            document.getElementById('score-display').textContent = '0';
+            currentQuestionIndex = 0;
+            showScreen('screen-levels'); // Lleva directamente a escoger nivel manteniendo el perfil del alumno
+        }
+    </script>
+</body>
+</html>
